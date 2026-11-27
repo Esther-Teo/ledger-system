@@ -1,0 +1,27 @@
+:root {
+  --ink: #1d2a33;
+  --paper: #f5f7f8;
+  --rule: #d8e0e4;
+  --accent: #0b5f6b;
+  --credit: #1c7a4a;
+  --debit: #a8402d;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  line-height: 1.55;
+}
+.navbar-ledger { background: var(--ink); }
+.navbar-ledger .navbar-brand { font-weight: 600; letter-spacing: .01em; }
+.card { border-color: var(--rule); border-radius: .5rem; }
+.card-header { background: #fff; font-weight: 600; border-bottom-color: var(--rule); }
+.btn-primary { --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: #094a54; --bs-btn-hover-border-color: #094a54; }
+.amount { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.amount-credit { color: var(--credit); }
+.amount-debit { color: var(--debit); }
+.balance-figure { font-size: 2.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.table > :not(caption) > * > * { padding-top: .65rem; padding-bottom: .65rem; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

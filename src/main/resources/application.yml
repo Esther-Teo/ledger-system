@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: ledger
+  datasource:
+    # Local default: in-memory H2 in PostgreSQL mode. The docker profile switches to real PostgreSQL.
+    url: jdbc:h2:mem:ledger;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update   # Boilerplate convenience. Use Flyway/Liquibase migrations for anything real.
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+ledger:
+  seed-demo-data: true
+  supported-currencies: [SGD, USD, EUR, GBP, JPY, MYR, AUD]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:ledger}
+    username: ${DB_USER:ledger}
+    password: ${DB_PASSWORD:ledger}
+  h2:
+    console:
+      enabled: false

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${account.name()})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container pb-5">
+  <a th:href="@{/}" class="d-inline-block mb-3">Back to accounts</a>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="text-muted" th:text="'Account #' + ${account.id()}"></div>
+      <h1 class="h4 mb-2" th:text="${account.name()}"></h1>
+      <div class="balance-figure">
+        <span th:text="${#numbers.formatDecimal(account.balance(), 1, 'COMMA', 2, 'POINT')}"></span>
+        <span class="fs-5 text-muted" th:text="${account.currency()}"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Statement</div>
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Date (UTC)</th><th>Transaction</th><th>Counterparty</th><th>Type</th><th>Status</th>
+            <th class="text-end">Amount</th><th class="text-end">Balance after</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${statement}">
+            <td th:text="${#temporals.format(line.createdAt(), 'yyyy-MM-dd HH:mm:ss')}"></td>
+            <td class="small" th:text="${#strings.substring(line.transactionId().toString(), 0, 8)}" th:title="${line.transactionId()}"></td>
+            <td th:text="'#' + ${line.counterpartyAccountId()}"></td>
+            <td th:text="${line.type()}"></td>
+            <td><span class="badge text-bg-secondary" th:if="${line.status().name() == 'REVERSED'}">REVERSED</span>
+                <span th:unless="${line.status().name() == 'REVERSED'}" th:text="${line.status()}"></span></td>
+            <td class="amount" th:classappend="${line.direction() == 'DEBIT' ? 'amount-debit' : 'amount-credit'}"
+                th:text="${(line.direction() == 'DEBIT' ? '-' : '+') + #numbers.formatDecimal(line.amount(), 1, 'COMMA', 2, 'POINT') + ' ' + line.currency()}"></td>
+            <td class="amount" th:text="${#numbers.formatDecimal(line.balanceAfter(), 1, 'COMMA', 2, 'POINT')}"></td>
+            <td class="text-end">
+              <form th:if="${line.reversible()}" th:action="@{/web/transactions/{id}/reverse(id=${line.transactionId()})}" method="post" class="d-inline">
+                <input type="hidden" name="accountId" th:value="${account.id()}">
+                <input type="hidden" name="idempotencyKey" th:value="${formKey}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Reverse</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(statement)}">
+            <td colspan="8" class="text-muted py-4">No activity yet. Send a transfer from the accounts page.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

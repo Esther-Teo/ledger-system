@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Exchange rates')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">Exchange rates (newest first, the latest per pair is used)</div>
+        <div class="table-responsive">
+          <table class="table mb-0 align-middle">
+            <thead><tr><th>Pair</th><th class="text-end">Rate</th><th>Effective (UTC)</th></tr></thead>
+            <tbody>
+              <tr th:each="r : ${rates}">
+                <td th:text="'1 ' + ${r.baseCurrency()} + ' in ' + ${r.quoteCurrency()}"></td>
+                <td class="amount" th:text="${r.rate().stripTrailingZeros().toPlainString()}"></td>
+                <td th:text="${#temporals.format(r.effectiveAt(), 'yyyy-MM-dd HH:mm:ss')}"></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(rates)}">
+                <td colspan="3" class="text-muted py-4">No rates yet. Cross-currency transfers need a rate for the pair (or its inverse).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header">Set a rate</div>
+        <div class="card-body">
+          <form th:action="@{/web/rates}" method="post">
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label" for="baseCurrency">1 unit of</label>
+                <select class="form-select" id="baseCurrency" name="baseCurrency">
+                  <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}"></option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label" for="quoteCurrency">equals</label>
+                <select class="form-select" id="quoteCurrency" name="quoteCurrency">
+                  <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}"></option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="rate">Rate</label>
+              <input class="form-control" id="rate" name="rate" type="number" step="any" min="0" required>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Save rate</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
